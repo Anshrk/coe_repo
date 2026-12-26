@@ -281,3 +281,21 @@ scripts/analyze_attribute_drift.py — bottleneck checkpoints only. Jensen-Shann
 scripts/analyze_temperature_transfer.py — a sibling of analyze_temperature.py, which keeps its pbc_val-only guarantee. The temperature is still fitted on pbc_val alone and is then applied to each Raabin domain's logits, with ECE before and after, for all three model types. Fitting on a target domain is not done and is not permitted by the amendment.
 
 None of these selects anything. The nine checkpoints are fixed and were chosen by the final-epoch rule before any of this existed.
+
+2026-12-27 — Phase 2: pre-declared groupnorm arm and seeds 3-7.
+
+Phase 1 is the nine headline runs (3 models x seeds 0-2) and its Raabin evaluation, recorded in eval_records/ and target_eval_ledger.jsonl. Its verdict (section 6: delta_bb mixed on raabin_train, not supported on raabin_testA) is fixed and is not revised by anything below. Phase 1 files are not edited.
+
+Phase 2 is declared here, before any of its runs exist. Its Raabin results are NOT blind: Raabin was already seen on 2026-11-13, so Phase 2 can be read as confirmation or extension of Phase 1 but not as an untouched test. Any write-up must keep Phase 1 and Phase 2 in separate tables and say which came first.
+
+Declared, in full, now:
+
+1. Groupnorm arm. baseline, bottleneck and control, seeds 0-2, backbone_norm groupnorm, every other field identical to the headline configs (section 5, "Backbone normalisation"). configs/phase2/*_gn_seed*.yaml, run_id <model>_gn. Reported either way.
+
+2. Extra seeds. Seeds 3, 4, 5, 6 and 7 for baseline and bottleneck, every other field identical to the headline configs. configs/phase2/{baseline,bottleneck}_seed{3..7}.yaml. The planned total is 8 seeds (0-7) for those two models. n is not extended, truncated or reordered after any result from these runs is seen; a seed whose run diverges is reported as failed and rerun with the same seed, never replaced by another. Control stays at 3 seeds.
+
+3. Statistics. With 8 paired seeds, delta_bb (section 6) is additionally reported with a paired permutation test over seeds, per Raabin domain separately, labelled Phase 2 and exploratory, beside the per-seed values and bootstrap CIs. The three-seed decision rule still decides Phase 1; this test decides nothing in it. No other comparison in Phase 2 carries a p-value.
+
+4. Evaluation. Each new checkpoint is evaluated once on the four domains and ledgered like the nine before it, last.pt only, final-epoch rule, with src.eval and no override. Nothing in Phase 2 is selected, stopped, tuned or extended using a Raabin result.
+
+Anything beyond items 1-2 (other arms, other backbones, a lambda sweep) needs its own dated entry here before it is run.
